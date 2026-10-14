@@ -7,7 +7,7 @@ CREATE TABLE client (
 
 CREATE TABLE phone_number (
     client_id int,
-    phone_number VARCHAR(15),
+    phone_number VARCHAR(15) NOT NULL,
     PRIMARY KEY (client_id, phone_number),
     FOREIGN KEY (client_id) REFERENCES client(client_id)
 );
