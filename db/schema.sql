@@ -1,81 +1,176 @@
 CREATE TABLE client (
-    client_id INT PRIMARY KEY,
-    name VARCHAR(80) NOT NULL,
-    email VARCHAR(80) UNIQUE NOT NULL,
-    join_date DATE
+    client_id int not null,
+    name varchar(80) not null,
+    email varchar(80) not null,
+    join_date date,
+
+    primary key (client_id),
+    constraint uq_client_email UNIQUE (email)
 );
 
 CREATE TABLE phone_number (
-    client_id int,
-    phone_number VARCHAR(15) NOT NULL,
-    PRIMARY KEY (client_id, phone_number),
-    FOREIGN KEY (client_id) REFERENCES client(client_id)
+    client_id int not null,
+    phone_number varchar(15) not null,
+
+    primary key (client_id, phone_number),
+    foreign key (client_id) references client(client_id) on delete cascade
+);
+
+CREATE TABLE speciality (
+    speciality_id int not null,
+    speciality_name varchar(80) not null,
+
+    primary key (speciality_id),
+    constraint uq_speciality_name UNIQUE (speciality_name)
 );
 
 CREATE TABLE trainer (
-    trainer_id INT PRIMARY KEY,
-    name VARCHAR(80) NOT NULL,
-    email VARCHAR(80) UNIQUE NOT NULL,
-    hire_date DATE,
-    hourly_rate int
-);
+    trainer_id int not null,
+    name varchar(80) not null,
+    email varchar(80) not null,
+    hire_date date,
+    hourly_rate decimal(8,2),
+    speciality_id int,
 
-
-CREATE TABLE speciality (
-    speciality_id INT PRIMARY KEY,
-    speciality_name VARCHAR(80) NOT NULL
+    primary key (trainer_id),
+    foreign key (speciality_id) references speciality(speciality_id),
+    constraint uq_trainer_email UNIQUE (email),
+    constraint ck_trainer_hourly_rate CHECK (hourly_rate >= 0)
 );
 
 CREATE TABLE service (
-    service_id INT PRIMARY KEY,
-    name VARCHAR(80) UNIQUE NOT NULL,
-    type VARCHAR(20) NOT NULL CHECK (type IN ('1-on-1', 'group class', 'assessment')),
-    duration_min INT NOT NULL,
-    price INT NOT NULL,
-    capacity INT NOT NULL
+    service_id int not null,
+    name varchar(80) not null,
+    type varchar(20) not null,
+    duration_min int not null,
+    price decimal(8,2) not null,
+    capacity int not null,
+
+    primary key (service_id),
+    constraint uq_service_name UNIQUE (name),
+    constraint ck_service_type CHECK (type IN ('1-on-1', 'group class', 'assessment')),
+    constraint ck_service_duration CHECK (duration_min > 0),
+    constraint ck_service_price CHECK (price >= 0),
+    constraint ck_service_capacity CHECK (capacity >= 1)
 );
 
 CREATE TABLE program (
-    program_id INT PRIMARY KEY,
-    name VARCHAR(80) UNIQUE NOT NULL,
-    length_weeks INT NOT NULL,
-    price int NOT NULL
+    program_id int not null,
+    name varchar(80) not null,
+    length_weeks int not null,
+    price decimal(8,2) not null,
+
+    primary key (program_id),
+    constraint uq_program_name UNIQUE (name),
+    constraint ck_program_length CHECK (length_weeks >= 1),
+    constraint ck_program_price CHECK (price >= 0)
+);
+
+CREATE TABLE enrollment (
+    enrollment_id int not null,
+    client_id int not null,
+    program_id int not null,
+    enrollment_date date not null,
+    start_date date not null,
+    end_date date,
+    status varchar(20) not null,
+
+    primary key (enrollment_id),
+    foreign key (client_id) references client(client_id),
+    foreign key (program_id) references program(program_id),
+    constraint ck_enrollment_status CHECK (status IN ('active', 'completed', 'cancelled')),
+    constraint ck_enrollment_dates CHECK (end_date IS NULL OR end_date >= start_date)
 );
 
 CREATE TABLE membership (
-    membership_id INT UNIQUE,
-    client_id INT UNIQUE,
-    tier VARCHAR(20) NOT NULL CHECK (type IN ('Tier 1', 'Tier 2', 'Tier 3')),
-    start_date TIME NOT NULL,
-    end_date TIME NOT NULL,
-    auto_renew BOOLEAN NOT NULL DEFAULT TRUE,
-    status VARCHAR(80) NOT NULL,
+    membership_id int not null,
+    client_id int not null,
+    tier varchar(20) not null,
+    start_date date not null,
+    end_date date,
+    auto_renew boolean not null default true,
+    status varchar(20) not null,
 
-    PRIMARY KEY (membership_id, client_id),
-    FOREIGN KEY (client_id) REFERENCES client(client_id)
-
+    primary key (membership_id),
+    foreign key (client_id) references client(client_id),
+    constraint ck_membership_tier CHECK (tier IN ('Tier 1', 'Tier 2', 'Tier 3')),
+    constraint ck_membership_status CHECK (status IN ('active', 'expired', 'cancelled')),
+    constraint ck_membership_dates CHECK (end_date IS NULL OR end_date >= start_date)
 );
 
 CREATE TABLE session (
-    session_id INT UNIQUE,
-    service_id INT UNIQUE,
-    trainer_id INT UNIQUE,
-    status VARCHAR(20) NOT NULL CHECK (type IN('Scheduled', 'Completed', 'Cancelled', 'No-Show')),
-    start_time DATE,
+    session_id int not null,
+    trainer_id int not null,
+    service_id int not null,
+    start_time timestamp not null,
+    status varchar(20) not null,
 
-    PRIMARY KEY (session_id, service_id, trainer_id),
-    FOREIGN KEY (trainer_id) REFERENCES trainer(trainer_id),
-    FOREIGN KEY (service_id) REFERENCES service(service_id)
+    primary key (session_id),
+    foreign key (trainer_id) references trainer(trainer_id),
+    foreign key (service_id) references service(service_id),
+    constraint ck_session_status CHECK (status IN ('scheduled', 'completed', 'cancelled', 'no-show'))
+);
 
+CREATE TABLE session_client (
+    session_id int not null,
+    client_id int not null,
+    booking_date date not null,
+    attendance_status varchar(20) not null,
+
+    primary key (session_id, client_id),
+    foreign key (session_id) references session(session_id) on delete cascade,
+    foreign key (client_id) references client(client_id),
+    constraint ck_attendance_status CHECK (attendance_status IN ('booked', 'attended', 'no-show', 'cancelled'))
 );
 
 CREATE TABLE availability (
-    availability_id INT UNIQUE,
-    trainer_id INT UNIQUE,
-    day_of_week VARCHAR(80) NOT NULL,
-    start_date TIME NOT NULL,
-    end_date TIME NOT NULL,
-    PRIMARY KEY (availability_id, trainer_id),
-    FOREIGN KEY (trainer_id) REFERENCES trainer(trainer_id)
+    availability_id int not null,
+    trainer_id int not null,
+    day_of_week varchar(10) not null,
+    start_time time not null,
+    end_time time not null,
+
+    primary key (availability_id),
+    foreign key (trainer_id) references trainer(trainer_id) on delete cascade,
+    constraint ck_availability_day CHECK (day_of_week IN ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')),
+    constraint ck_availability_times CHECK (end_time > start_time)
 );
 
+CREATE TABLE invoice (
+    invoice_id int not null,
+    client_id int not null,
+    invoice_date date not null,
+    total decimal(8,2) not null,
+    status varchar(20) not null,
+
+    primary key (invoice_id),
+    foreign key (client_id) references client(client_id),
+    constraint ck_invoice_total CHECK (total >= 0),
+    constraint ck_invoice_status CHECK (status IN ('paid', 'unpaid', 'overdue'))
+);
+
+CREATE TABLE invoice_line_item (
+    invoice_id int not null,
+    line_no int not null,
+    description varchar(200) not null,
+    amount decimal(8,2) not null,
+
+    primary key (invoice_id, line_no),
+    foreign key (invoice_id) references invoice(invoice_id) on delete cascade,
+    constraint ck_line_amount CHECK (amount >= 0)
+);
+
+CREATE TABLE payment (
+    payment_id int not null,
+    invoice_id int not null,
+    payment_date date not null,
+    amount decimal(8,2) not null,
+    payment_method varchar(20) not null,
+    status varchar(20) not null,
+
+    primary key (payment_id),
+    foreign key (invoice_id) references invoice(invoice_id),
+    constraint ck_payment_amount CHECK (amount > 0),
+    constraint ck_payment_method CHECK (payment_method IN ('card', 'cash', 'bank transfer')),
+    constraint ck_payment_status CHECK (status IN ('completed', 'pending', 'failed', 'refunded'))
+);
