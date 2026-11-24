@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import Link from "next/link";
 import { getDashboardStats } from "@/lib/dashboard";
 
@@ -8,6 +9,7 @@ const currency = new Intl.NumberFormat("en-US", {
 });
 
 export default async function DashboardPage() {
+  await connection();
   const stats = await getDashboardStats();
 
   const statCards = [
