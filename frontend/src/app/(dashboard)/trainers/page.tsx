@@ -1,3 +1,4 @@
+export const instant = false;
 import { createClient } from "@/lib/supabase/server";
 import AddTrainerButton from "@/components/trainers/add-trainer-button";
 import TrainerDirectory from "@/components/trainers/trainer-directory";

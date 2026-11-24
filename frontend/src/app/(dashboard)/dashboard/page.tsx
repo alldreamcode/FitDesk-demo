@@ -1,7 +1,6 @@
+export const instant = false;
 import Link from "next/link";
 import { getDashboardStats } from "@/lib/dashboard";
-
-export const instant = false;
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",

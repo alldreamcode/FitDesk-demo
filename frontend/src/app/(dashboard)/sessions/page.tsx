@@ -1,3 +1,4 @@
+export const instant = false;
 import { createClient } from "@/lib/supabase/server";
 import SessionDirectory from "@/components/sessions/session-directory";
 import AddSessionButton from "@/components/sessions/add-session-button";

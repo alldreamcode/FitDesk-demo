@@ -1,3 +1,4 @@
+export const instant = false;
 import { createClient } from "@/lib/supabase/server";
 import AddProgramButton from "@/components/programs/add-program-button";
 import EditProgramButton from "@/components/programs/edit-program-button";

@@ -1,3 +1,4 @@
+export const instant = false;
 import { createClient } from "@/lib/supabase/server";
 import AddEnrollmentButton from "@/components/enrollments/add-enrollment-button";
 import EditEnrollmentButton from "@/components/enrollments/edit-enrollment-button";

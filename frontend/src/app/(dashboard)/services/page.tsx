@@ -1,3 +1,4 @@
+export const instant = false;
 import { createClient } from "@/lib/supabase/server";
 import AddServiceButton from "@/components/services/add-service-button";
 import EditServiceButton from "@/components/services/edit-service-button";

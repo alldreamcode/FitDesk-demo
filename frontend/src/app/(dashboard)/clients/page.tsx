@@ -1,3 +1,4 @@
+export const instant = false;
 import { createClient } from "@/lib/supabase/server";
 import ClientDirectory from "@/components/clients/client-directory";
 import AddClientButton from "@/components/clients/add-client-button";

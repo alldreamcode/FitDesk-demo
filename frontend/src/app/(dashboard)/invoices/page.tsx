@@ -1,3 +1,4 @@
+export const instant = false;
 import { createClient } from "@/lib/supabase/server";
 import AddInvoiceButton from "@/components/invoices/add-invoice-button";
 import ManageInvoiceItemsButton from "@/components/invoices/manage-invoice-items-button";
