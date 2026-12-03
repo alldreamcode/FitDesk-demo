@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { ListPlus, X, Plus, Trash2 } from "lucide-react";
 
 type InvoiceItem = {
-  id: number;
+  line_number: number;
   description: string;
   quantity: number;
   unit_price: number;
@@ -35,7 +35,7 @@ export default function ManageInvoiceItemsButton({
 
     const { data, error } = await supabase
       .from("invoice_line_items")
-      .select("id, description, quantity, unit_price")
+      .select("line_number, description, quantity, unit_price")
       .eq("invoice_id", invoiceId)
       .order("line_number", { ascending: true });
 
@@ -102,7 +102,7 @@ export default function ManageInvoiceItemsButton({
     router.refresh();
   }
 
-  async function removeItem(itemId: number) {
+  async function removeItem(lineNumber: number) {
     setLoading(true);
     setError("");
 
@@ -111,8 +111,8 @@ export default function ManageInvoiceItemsButton({
     const { error } = await supabase
       .from("invoice_line_items")
       .delete()
-      .eq("id", itemId)
-      .eq("invoice_id", invoiceId);
+      .eq("invoice_id", invoiceId)
+      .eq("line_number", lineNumber);
 
     setLoading(false);
 
@@ -226,7 +226,7 @@ export default function ManageInvoiceItemsButton({
                 <div className="space-y-2">
                   {items.map((item) => (
                     <div
-                      key={item.id}
+                      key={item.line_number}
                       className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#0b0b0b] p-3"
                     >
                       <div>
@@ -249,7 +249,7 @@ export default function ManageInvoiceItemsButton({
 
                         <button
                           type="button"
-                          onClick={() => removeItem(item.id)}
+                          onClick={() => removeItem(item.line_number)}
                           disabled={loading}
                           title="Remove item"
                           className="rounded-lg p-2 text-gray-500 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
