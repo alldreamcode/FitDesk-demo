@@ -90,5 +90,5 @@ order by start_time;
 select clients.full_name, invoices.invoice_number, invoices.due_date, invoices.total_amount
 from clients
 join invoices on invoices.client_id =  clients.id
-where clients.id = 1
+where clients.id = $1
 order by invoices.due_date desc;
