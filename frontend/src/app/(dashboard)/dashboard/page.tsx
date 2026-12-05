@@ -106,7 +106,7 @@ export default async function DashboardPage() {
               {stats.upcomingSessions.map((session) => (
                 <div
                   key={session.session_id}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-white/10 p-4 sm:flex-row sm:items-center"
+                  className="grid grid-cols-1 gap-3 rounded-lg border border-white/10 p-4 sm:grid-cols-3 sm:items-center"
                 >
                   <div>
                     <p className="font-medium">{session.service_name}</p>
@@ -122,14 +122,14 @@ export default async function DashboardPage() {
                     </p>
                   </div>
 
-                  <div className="text-sm text-gray-400">
+                  <div className="text-sm text-gray-400 sm:text-center">
                     {new Date(session.start_time).toLocaleTimeString("en-US", {
                       hour: "numeric",
                       minute: "2-digit",
                     })}
                   </div>
 
-                  <span className="w-fit rounded-full border border-white/10 px-3 py-1 text-xs text-gray-300">
+                  <span className="w-fit rounded-full border border-white/10 px-3 py-1 text-xs text-gray-300 sm:justify-self-end">
                     {session.status}
                   </span>
                 </div>
