@@ -1,14 +1,18 @@
 "use client";
 
 import { Search, Bell, ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 export default function Header() {
+  const pathname = usePathname();
+  const section = pathname.split("/")[1] || "dashboard";
+  const title = section.charAt(0).toUpperCase() + section.slice(1);
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-white/[0.07] bg-[#0b0b0b]/95 px-8 backdrop-blur">
       {/* Page heading */}
       <div>
         <p className="text-xs text-zinc-500">Studio management</p>
-        <h2 className="text-lg font-semibold text-white">Dashboard</h2>
+        <h2 className="text-lg font-semibold text-white">{title}</h2>
       </div>
 
       {/* Actions */}
