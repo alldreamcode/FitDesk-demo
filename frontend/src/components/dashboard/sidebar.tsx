@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import LogoutButton from "./logout-button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -51,6 +52,7 @@ const navigation = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/[0.07] bg-[#111111]">
@@ -97,9 +99,6 @@ export default function Sidebar() {
                   >
                     <Icon size={18} strokeWidth={1.8} />
                     {item.name}
-                    {active && (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white" />
-                    )}
                   </Link>
                 );
               })}
@@ -110,7 +109,15 @@ export default function Sidebar() {
 
       {/* User profile */}
       <div className="border-t border-white/[0.07] p-4">
-        <button className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-white/[0.05]">
+        {menuOpen && (
+          <div className="mb-2 rounded-lg border border-white/10 bg-[#181818] p-1">
+            <LogoutButton />
+          </div>
+        )}
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-white/[0.05]"
+        >
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-700 text-sm font-semibold text-white">
             PK
           </div>
@@ -120,11 +127,11 @@ export default function Sidebar() {
             </p>
             <p className="text-xs text-zinc-500">Administrator</p>
           </div>
-          <ChevronDown size={16} className="text-zinc-500" />
+          <ChevronDown
+            size={16}
+            className={`text-zinc-500 transition ${menuOpen ? "rotate-180" : ""}`}
+          />
         </button>
-      </div>
-      <div className="mt-4 border-t border-white/10 pt-4">
-        <LogoutButton />
       </div>
     </aside>
   );
