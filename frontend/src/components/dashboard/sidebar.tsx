@@ -12,6 +12,7 @@ import {
   CreditCard,
   GraduationCap,
   FileText,
+  BarChart3,
   Settings,
   LogOut,
   ChevronDown,
@@ -40,7 +41,11 @@ const navigation = [
   },
   {
     label: "FINANCE",
-    items: [{ name: "Invoices", href: "/invoices", icon: FileText }],
+    items: [
+      { name: "Invoices", href: "/invoices", icon: FileText },
+      { name: "Reports", href: "/reports", icon: BarChart3 }
+    ],
+    
   },
 ];
 
