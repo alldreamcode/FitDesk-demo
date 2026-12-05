@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 export default async function ReportsPage() {
     await connection();
+
   const byMethod = await query(`
     select payment_method, sum(amount) as total_paid
     from payments
@@ -11,17 +12,94 @@ export default async function ReportsPage() {
     group by payment_method
   `);
 
+  const pastDue = await query(`
+    select invoices.due_date, clients.full_name, invoices.total_amount, invoices.invoice_number
+    from invoices
+    join clients on invoices.client_id = clients.id
+    where due_date < CURRENT_DATE
+    order by invoices.due_date
+   `);
+
+   const numInvoices = await query(`
+    select clients.id, count(invoices.id)
+    from clients
+    left join invoices on clients.id = invoices.client_id
+    group by clients.id;
+   `);
+
+   const aboveAvgInvoice = await query(`
+    select invoice_number, total_amount
+    from invoices
+    where total_amount > (
+    select avg(total_amount)
+    from invoices)
+   `);
+
+   const membershipNoProgram = await query(`
+    select client_id
+    from memberships
+    except
+    select client_id
+    from enrollments
+   `);
+
+   const upcomingSessions = await query(`
+    select service_name, start_time, capacity
+    from v_session_details
+    where start_time > NOW()
+    order by start_time;
+   `);
+
+//    const client1Invoice = await query(`
+//     select clients.full_name, invoices.invoice_number, invoices.due_date, invoices.total_amount
+//     from clients
+//     join invoices on invoices.client_id =  clients.id
+//     where clients.id = 1
+//     order by invoices.due_date desc;
+//    `);
+
   return (
     <div>
       <h1 className="text-3xl font-semibold tracking-tight">Reports</h1>
-      <ReportTable
+        <ReportTable
         title="Payments by method"
         purpose="Total completed payments for each payment method."
         rows={byMethod.rows}
         />
+        <ReportTable
+        title="Invoices past due date"
+        purpose="Invoices whose due date has passed, with the client's name."
+        rows={pastDue.rows}
+        />
+        <ReportTable
+        title="Every client with their number of invoices"
+        purpose="Shows how much each client has been billed, including clients who have never been invoiced, so the gym can spot inactive clients."
+        rows={numInvoices.rows}
+        />
+        <ReportTable
+        title="Invoices above the average invoice total"
+        purpose="Flags larger-than-usual invoices, which are worth a second look or point to the gym's highest-value sales."
+        rows={aboveAvgInvoice.rows}
+        />
+        <ReportTable
+        title="Clients with a membership who never enrolled in a program"
+        purpose="Gives the gym a list of members to market programs to, since they are paying members who haven't joined one yet."
+        rows={membershipNoProgram.rows}
+        />
+        <ReportTable
+        title="Upcoming sessions"
+        purpose="shows the front desk what sessions are coming up, when, and how many people each can hold."
+        rows={upcomingSessions.rows}
+        />
+        {/* <ReportTable
+        title="Client 1's Invoices"
+        purpose="Lets staff pull up a single client's billing history when the client asks about their account."
+        rows={client1Invoice.rows}
+        /> */}
     </div>
   );
 }
+
 
 type Row = Record<string, unknown>;
 
