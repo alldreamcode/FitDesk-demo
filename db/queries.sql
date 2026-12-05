@@ -4,10 +4,10 @@
 -- presentation notes: the LEFT JOIN keeps every client even when there is
 -- no matching invoice, and COUNT(invoices.id) counts 0 for those because
 -- it skips NULLs.
-select clients.id, count(invoices.id)
+select clients.id, clients.full_name, count(invoices.id) as invoice_count
 from clients
 left join invoices on clients.id = invoices.client_id
-group by clients.id;
+group by clients.id, clients.full_name;
 
 -- Q2 (GROUP BY + HAVING): trainers with at least 6 sessions
 -- purpose: shows which trainers carry the heaviest session load, to help
@@ -15,7 +15,7 @@ group by clients.id;
 -- presentation notes: GROUP BY makes one group per trainer and COUNT counts
 -- the sessions in each group. HAVING filters the groups after counting.
 -- WHERE can't do this because it runs before the groups exist.
-select trainer_id, count(id)
+select trainer_id, count(id) as session_count
 from sessions
 group by trainer_id
 having count(id) >= 6;
@@ -90,5 +90,5 @@ order by start_time;
 select clients.full_name, invoices.invoice_number, invoices.due_date, invoices.total_amount
 from clients
 join invoices on invoices.client_id =  clients.id
-where clients.id = $1
+where clients.id = 1
 order by invoices.due_date desc;

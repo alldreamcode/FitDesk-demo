@@ -2,8 +2,15 @@ export const instant = false;
 import { query } from "@/lib/db";
 import { connection } from "next/server";
 
-export default async function ReportsPage() {
-    await connection();
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ client?: string; min?: string }>;
+}) {
+  await connection();
+  const params = await searchParams;
+  const clientId = Number(params.client) || 1;
+  const minSessions = Number(params.min) || 6;
 
   const byMethod = await query(`
     select payment_method, sum(amount) as total_paid
@@ -11,6 +18,13 @@ export default async function ReportsPage() {
     where status = 'completed'
     group by payment_method
   `);
+
+  const trainersWith6Sessions = await query(`
+    select trainer_id, count(id) as session_count
+    from sessions
+    group by trainer_id
+    having count(id) >= $1
+  ` , [minSessions]);
 
   const pastDue = await query(`
     select invoices.due_date, clients.full_name, invoices.total_amount, invoices.invoice_number
@@ -21,10 +35,10 @@ export default async function ReportsPage() {
    `);
 
    const numInvoices = await query(`
-    select clients.id, count(invoices.id)
+    select clients.id, clients.full_name, count(invoices.id) as invoice_count
     from clients
     left join invoices on clients.id = invoices.client_id
-    group by clients.id;
+    group by clients.id, clients.full_name
    `);
 
    const aboveAvgInvoice = await query(`
@@ -47,24 +61,42 @@ export default async function ReportsPage() {
     select service_name, start_time, capacity
     from v_session_details
     where start_time > NOW()
-    order by start_time;
+    order by start_time
    `);
 
-//    const client1Invoice = await query(`
-//     select clients.full_name, invoices.invoice_number, invoices.due_date, invoices.total_amount
-//     from clients
-//     join invoices on invoices.client_id =  clients.id
-//     where clients.id = 1
-//     order by invoices.due_date desc;
-//    `);
+   const client1Invoice = await query(`
+    select clients.full_name, invoices.invoice_number, invoices.due_date, invoices.total_amount
+    from clients
+    join invoices on invoices.client_id =  clients.id
+    where clients.id = $1
+    order by invoices.due_date desc
+   `, [clientId]);
 
   return (
     <div>
       <h1 className="text-3xl font-semibold tracking-tight">Reports</h1>
+        <form className="my-6 flex items-center gap-4 text-sm">
+            <label>
+                Client id{" "}
+                <input name="client" type="number" defaultValue={clientId}
+                className="w-24 rounded border border-white/10 bg-transparent px-2 py-1" />
+            </label>
+            <label>
+                Minimum sessions{" "}
+                <input name="min" type="number" defaultValue={minSessions}
+                className="w-24 rounded border border-white/10 bg-transparent px-2 py-1" />
+            </label>
+            <button className="rounded border border-white/10 px-3 py-1">Run</button>
+        </form>
         <ReportTable
         title="Payments by method"
         purpose="Total completed payments for each payment method."
         rows={byMethod.rows}
+        />
+        <ReportTable
+        title={`Trainers with at least ${minSessions} sessions`}
+        purpose="Shows which trainers carry the heaviest session load, to help with scheduling and workload balance."
+        rows={trainersWith6Sessions.rows}
         />
         <ReportTable
         title="Invoices past due date"
@@ -91,11 +123,11 @@ export default async function ReportsPage() {
         purpose="shows the front desk what sessions are coming up, when, and how many people each can hold."
         rows={upcomingSessions.rows}
         />
-        {/* <ReportTable
-        title="Client 1's Invoices"
+        <ReportTable
+        title={`Invoices for client ${clientId}`}
         purpose="Lets staff pull up a single client's billing history when the client asks about their account."
         rows={client1Invoice.rows}
-        /> */}
+        />
     </div>
   );
 }
