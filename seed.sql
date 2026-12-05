@@ -485,3 +485,34 @@ and not exists (
       and existing.start_time = time '08:00'
       and existing.end_time = time '18:00'
 );
+
+-- demo data added Dec 5: upcoming sessions, bookings, and attendance
+
+insert into sessions (trainer_id, service_id, start_time, end_time, status)
+values
+  (7, 3, '2026-12-10 14:00:00+00', '2026-12-10 15:00:00+00', 'scheduled'),
+  (3, 2, '2026-12-11 14:00:00+00', '2026-12-11 15:00:00+00', 'scheduled'),
+  (1, 5, '2026-12-12 06:00:00+00', '2026-12-12 07:00:00+00', 'scheduled'),
+  (6, 1, '2026-12-14 08:00:00+00', '2026-12-14 09:00:00+00', 'scheduled'),
+  (2, 2, '2026-12-19 11:00:00+00', '2026-12-19 12:00:00+00', 'scheduled'),
+  (4, 3, '2026-12-20 16:00:00+00', '2026-12-20 17:00:00+00', 'scheduled');
+
+-- bookings for the sessions above (ids 42 to 47 in the production database)
+insert into session_clients (session_id, client_id, booking_date, attendance_status)
+values
+  (42, 5,  CURRENT_DATE, 'booked'),
+  (42, 12, CURRENT_DATE, 'booked'),
+  (42, 27, CURRENT_DATE, 'booked'),
+  (43, 3,  CURRENT_DATE, 'booked'),
+  (43, 18, CURRENT_DATE, 'booked'),
+  (44, 9,  CURRENT_DATE, 'booked'),
+  (45, 21, CURRENT_DATE, 'booked'),
+  (46, 34, CURRENT_DATE, 'booked'),
+  (46, 14, CURRENT_DATE, 'booked'),
+  (47, 41, CURRENT_DATE, 'booked');
+
+-- mark bookings for past sessions as attended
+update session_clients
+set attendance_status = 'attended'
+where attendance_status = 'booked'
+  and session_id in (select id from sessions where start_time < now());
