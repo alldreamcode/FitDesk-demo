@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { X, UserPlus } from "lucide-react";
+import { X, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function AddClientButton() {
@@ -48,9 +48,9 @@ export default function AddClientButton() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-gray-200"
+        className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:bg-gray-200"
       >
-        <UserPlus size={16} />
+        <Plus size={16} />
         Add Client
       </button>
 

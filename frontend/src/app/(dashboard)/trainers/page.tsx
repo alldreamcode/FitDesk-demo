@@ -17,29 +17,20 @@ export default async function TrainersPage() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight">Trainers</h1>
-        <p className="mt-2 text-sm text-gray-400">
-          Manage your studio's training staff.
-        </p>
-      </div>
-
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-white/10 bg-[#141414] p-5">
-          <p className="text-sm text-gray-400">Total Trainers</p>
-          <p className="mt-2 text-2xl font-semibold">{trainers.length}</p>
-        </div>
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <AddTrainerButton />
-        </div>
-      </div>
-
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-[#141414]">
-        <div className="border-b border-white/10 px-6 py-5">
-          <h2 className="font-medium">All Trainers</h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Your studio's training staff directory
+              <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Trainers</h1>
+          <p className="mt-2 text-sm text-gray-400">
+            Manage your studio's training staff.
           </p>
         </div>
+        <AddTrainerButton />
+      </div>
+
+      <div className="mb-6 rounded-xl border border-white/10 bg-[#141414] p-5">
+        <p className="text-sm text-gray-400">Total Trainers</p>
+        <p className="mt-2 text-2xl font-semibold">{trainers.length}</p>
+      </div>
 
         <div className="overflow-x-auto">
           <TrainerDirectory trainers={trainers ?? []} />
