@@ -38,3 +38,38 @@ html {
   scrollbar-width: thin;
   scrollbar-color: #3f3f46 transparent;
 }
+
+
+.collapsible {
+  border: 1px solid #000000;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.collapsible-header {
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  background: #000000;
+  list-style: none; /* hides the default arrow in most browsers */
+}
+
+.collapsible-header::-webkit-details-marker {
+  display: none; /* hides the default arrow in Safari/older Chrome */
+}
+
+.collapsible-header::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.5rem;
+  transition: transform 0.2s;
+}
+
+.collapsible[open] > .collapsible-header::before {
+  transform: rotate(90deg);
+}
+
+.collapsible-body {
+  padding: 1rem;
+}
