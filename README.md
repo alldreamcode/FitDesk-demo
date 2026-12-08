@@ -181,7 +181,7 @@ Add each team member's name and specific contributions here before submission.
 - Prince Kuvenga
 - Dream Aristhene
 - Emiliano Luna
-- Daniel
+- Daniel Amazon
 
 **Course:** COSC 3337 — Fall 2026
 
