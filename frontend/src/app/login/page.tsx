@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -29,17 +30,25 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/dashboard");
-    router.refresh();
+  
+    window.location.href = "/dashboard";
+
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#0b0b0b] px-6 text-white">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-semibold tracking-tight">FitDesk</h1>
+            <Image
+              src="/logo.png"
+              alt="FitDesk logo"
+              width={96}
+              height={96}
+              className="mx-auto mb-4 h-24 w-24 object-contain"
+            />
+            <h1 className="text-3xl font-semibold tracking-tight">FitDesk</h1>
           <p className="mt-2 text-sm text-gray-400">
-            Sign in to manage your studio.
+            Keeping clients fit from the comfort of your desk!
           </p>
         </div>
 
@@ -47,9 +56,9 @@ export default function LoginPage() {
           onSubmit={handleLogin}
           className="rounded-2xl border border-white/10 bg-[#141414] p-8"
         >
-          <h2 className="text-xl font-medium">Welcome back</h2>
+          <h2 className="text-xl font-medium">Log In</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Enter your account details to continue.
+            Enter your account credentials to continue.
           </p>
 
           <div className="mt-6 space-y-5">
