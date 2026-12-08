@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Activity,
@@ -55,9 +56,13 @@ export default function Sidebar() {
     <aside className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/[0.07] bg-[#111111]">
       {/* Brand */}
       <div className="flex h-20 items-center gap-3 border-b border-white/[0.07] px-6">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-black">
-          <Activity size={21} strokeWidth={2.5} />
-        </div>
+        <Image
+          src="/logo.png"
+          alt="FitDesk logo"
+          width={40}
+          height={40}
+          className="h-10 w-10 object-contain"
+        />
         <div>
           <h1 className="text-lg font-bold tracking-tight text-white">
             FitDesk
